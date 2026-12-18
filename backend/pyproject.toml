@@ -21,6 +21,7 @@ dependencies = [
     "qdrant-client>=1.19.0",
     "sqlalchemy>=2.0.54",
     "sqlglot>=30.17.0",
+    "pyflakes>=4.1.0",
 ]
 
 [dependency-groups]
