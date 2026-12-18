@@ -1,5 +1,5 @@
 // Server-side proxy helper: the browser only talks to Next.js; tokens/URLs stay on the server.
-const BACKEND = process.env.BACKEND_URL || "http://localhost:8000";
+const BACKEND = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export async function proxy(path, req) {
   const init = { method: req.method, cache: "no-store", headers: { "Content-Type": "application/json" } };
