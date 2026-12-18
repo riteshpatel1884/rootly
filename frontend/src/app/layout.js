@@ -1,29 +1,21 @@
-import { Newsreader, Inter, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "./theme";
-import { Header, Footer } from "./components/Nav";
 import "./globals.css";
 
-const display = Newsreader({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--font-display" });
-const body = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
-
 export const metadata = {
-  title: "DataPilot",
-  description: "A guarded, six-stage pipeline that turns plain-English questions into validated SQL.",
+  title: "Rootly — AI debugging agent",
+  description: "Evidence-based root-cause analysis for your repositories",
 };
+
+// Runs before first paint so the saved (or system) theme is applied with no flash.
+const themeScript = `(function(){try{var t=localStorage.getItem("rootly.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={`${display.variable} ${body.variable} ${mono.variable}`}>
-        <ThemeProvider>
-          <div className="app-shell">
-            <Header />
-            <div className="app-body">{children}</div>
-            <Footer />
-          </div>
-        </ThemeProvider>
-      </body>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

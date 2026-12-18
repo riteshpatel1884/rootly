@@ -12,3 +12,8 @@ qdrant-client
 langsmith
 sqlalchemy
 psycopg2-binary
+pydantic-settings
+langgraph
+langchain-mcp-adapters
+langchain-xai
+pyflakes
