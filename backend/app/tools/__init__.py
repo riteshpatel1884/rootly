@@ -3,6 +3,7 @@ import json
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
 
+from app.services.errors import describe_exc
 from app.services.github_service import GitHubService
 from app.tools.code_reviewer import review_repository
 from app.tools.commit_analyzer import analyze_commits
@@ -36,7 +37,7 @@ def _safe(fn):
         try:
             return json.dumps(await fn(**kwargs), default=str)
         except Exception as exc:
-            return json.dumps({"error": f"{type(exc).__name__}: {exc}"})
+            return json.dumps({"error": describe_exc(exc)})
     return run
 
 

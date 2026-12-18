@@ -10,6 +10,7 @@ from app.config import settings
 from app.mcp.github_client import load_github_tools
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.schemas.investigation import InvestigationRequest
+from app.services.errors import describe_exc
 from app.services.github_service import GitHubService
 
 logging.basicConfig(level=logging.INFO)
@@ -49,10 +50,10 @@ def health():
 @app.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest):
     try:
-        reply, tools_used = await app.state.agent.chat(req.message)
+        reply, tools_used = await app.state.agent.chat(req.message, req.history)
     except Exception as exc:
         logging.exception("Agent error")
-        raise HTTPException(status_code=502, detail=f"Agent error: {type(exc).__name__}")
+        raise HTTPException(status_code=502, detail=f"Agent error: {describe_exc(exc, 300)}")
     return ChatResponse(reply=reply, tools_used=tools_used)
 
 
@@ -68,4 +69,4 @@ async def investigate(req: InvestigationRequest):
         raise HTTPException(status_code=504, detail="Investigation timed out after 180 seconds.")
     except Exception as exc:
         logging.exception("Investigation error")
-        raise HTTPException(status_code=502, detail=f"Investigation error: {type(exc).__name__}")
+        raise HTTPException(status_code=502, detail=f"Investigation error: {describe_exc(exc, 300)}")

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { IconChat, IconLogo, IconSend } from "./Icons";
+import { IconChat, IconLogo, IconSend, IconTrash } from "./Icons";
 
 const SUGGESTIONS = [
   "List my repositories",
@@ -10,11 +10,43 @@ const SUGGESTIONS = [
   "Show the latest commits of <owner>/<repo>",
 ];
 
+// Conversation memory: the chat is kept in this browser (localStorage) and the last
+// HISTORY_TURNS messages are sent to the backend with every question.
+const STORAGE_KEY = "rootly.chat.v1";
+const MAX_STORED = 60;
+const HISTORY_TURNS = 20;
+
+function loadChat() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function Chat() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false); // true once the saved chat has been loaded
   const list = useRef(null);
+
+  // restore the previous conversation after mount (not during SSR, to avoid hydration mismatches)
+  useEffect(() => {
+    setMessages(loadChat());
+    setReady(true);
+  }, []);
+
+  // save the conversation whenever it changes
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-MAX_STORED)));
+    } catch {
+      /* storage full or unavailable: ignore */
+    }
+  }, [messages, ready]);
 
   // scroll only the message list (scrollIntoView would scroll the whole page)
   useEffect(() => {
@@ -25,6 +57,13 @@ export default function Chat() {
   const send = async (text) => {
     const content = text.trim();
     if (!content || loading) return;
+
+    // earlier turns the agent should remember (error bubbles are not part of the conversation)
+    const history = messages
+      .filter((m) => !m.error && m.content)
+      .slice(-HISTORY_TURNS)
+      .map((m) => ({ role: m.role === "bot" ? "assistant" : "user", content: m.content }));
+
     setMessages((m) => [...m, { role: "user", content }]);
     setInput("");
     setLoading(true);
@@ -32,15 +71,25 @@ export default function Chat() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: content }),
+        body: JSON.stringify({ message: content, history }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${res.status})`);
       setMessages((m) => [...m, { role: "bot", content: data.reply, tools: data.tools_used }]);
     } catch (err) {
-      setMessages((m) => [...m, { role: "bot", content: `**Error:** ${err.message}` }]);
+      setMessages((m) => [...m, { role: "bot", content: `**Error:** ${err.message}`, error: true }]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const newChat = () => {
+    if (loading) return;
+    setMessages([]);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
     }
   };
 
@@ -48,8 +97,15 @@ export default function Chat() {
     <div className="page">
       <div className="page-head">
         <span className="eyebrow"><IconChat size={14} /> Assistant</span>
-        <h1>Ask Rootly</h1>
-        <p className="sub">Free-form questions about your repositories. Each message is independent (no memory between messages yet).</p>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <h1>Ask Rootly</h1>
+          {messages.length > 0 && (
+            <button type="button" className="btn ghost danger small" onClick={newChat} disabled={loading}>
+              <IconTrash size={14} /> New chat
+            </button>
+          )}
+        </div>
+        <p className="sub">Free-form questions about your repositories. Rootly remembers the earlier messages of this conversation.</p>
       </div>
       <div className="chat">
         <div className="msgs" ref={list}>
