@@ -6,8 +6,8 @@ import { IconChat, IconLogo, IconSend } from "./Icons";
 
 const SUGGESTIONS = [
   "List my repositories",
-  "Analyze riteshpatel1884/RagOps and identify potential issues. Separate confirmed from potential.",
-  "Show the latest commits of riteshpatel1884/RagOps",
+  "Analyze <owner>/<repo> and identify potential issues. Separate confirmed from potential.",
+  "Show the latest commits of <owner>/<repo>",
 ];
 
 export default function Chat() {

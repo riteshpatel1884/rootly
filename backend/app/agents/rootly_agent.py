@@ -12,7 +12,7 @@ from app.tools import build_investigation_tools
 
 # Raw GitHub MCP tools exposed to the LLM (the analyzers use the full set internally).
 RAW_ALLOWED = {"get_file_contents", "list_commits", "get_commit", "search_code",
-               "list_issues", "issue_read", "search_repositories", "list_branches", "get_me"}
+               "list_issues", "issue_read", "search_repositories", "list_branches"}
 
 READ_BUDGET = 12  # max get_file_contents calls per /chat request
 _budget: ContextVar[dict] = ContextVar("read_budget", default={"left": READ_BUDGET})
@@ -40,6 +40,10 @@ How to work:
 - For "analyze / find issues" requests, run: analyze_repository_structure, analyze_dependencies,
   review_python_code, analyze_recent_commits and analyze_open_issues, then combine the results.
 - Do not read many files one by one; you have a small file-read budget, so read only files needed to verify a lead.
+
+- Never assume or guess which GitHub user, organisation or repository the person means. If they say "my repositories" or
+  give no owner/repo, do NOT call any tool: ask them for their GitHub username (or the owner/repo) first, then proceed.
+- Only use owners and repositories the person has explicitly named in this conversation.
 
 Reporting rules:
 - Group findings under CONFIRMED and POTENTIAL. A finding is CONFIRMED only if a tool reported status=confirmed,

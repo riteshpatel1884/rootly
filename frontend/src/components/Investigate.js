@@ -69,7 +69,7 @@ export default function Investigate({ onDone }) {
           <div className="field">
             <label htmlFor="repo">Repository <span className="hint">(owner/repo)</span></label>
             <input id="repo" value={repository} onChange={(e) => setRepository(e.target.value)}
-              placeholder="riteshpatel1884/RagOps" pattern="[\w.\-]+/[\w.\-]+" required />
+              placeholder="owner/repo" pattern="[\w.\-]+/[\w.\-]+" required />
           </div>
           <div className="field">
             <label htmlFor="ref">Branch, tag or commit <span className="hint">(optional)</span></label>

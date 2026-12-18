@@ -12,8 +12,8 @@ from app.tools.repository_analyzer import analyze_repository
 
 
 class RepoArgs(BaseModel):
-    owner: str = Field(description="GitHub user or organisation, e.g. 'riteshpatel1884'")
-    repo: str = Field(description="Repository name, e.g. 'RagOps'")
+    owner: str = Field(description="GitHub user or organisation, the repository owner, as given by the user")
+    repo: str = Field(description="Repository name, as given by the user")
     ref: str | None = Field(None, description="Branch, tag or commit SHA. Omit for the default branch.")
 
 
