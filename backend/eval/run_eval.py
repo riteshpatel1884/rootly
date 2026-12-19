@@ -192,7 +192,7 @@ class Ctx:
 
 BACKTICKED = re.compile(r"`([^`\n]+)`")
 PATH_LINE = re.compile(
-    r"(?<![\w/.\-])((?:[\w.\-]+/)*[\w.\-]+\.(?:py|js|jsx|ts|tsx|json|toml|txt|md|ya?ml|css|html|cfg|ini))(?::(\d+))?")
+    r"(?<![\w/.\-])((?:[\w.\-]+/)*[\w.\-]+\.(?:py|jsx|js|tsx|ts|json|toml|txt|md|ya?ml|css|html|cfg|ini)(?![\w]))(?::(\d+))?")
 SHA_RE = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b")
 
 
