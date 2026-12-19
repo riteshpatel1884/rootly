@@ -50,7 +50,9 @@ def health():
 @app.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest):
     try:
-        reply, tools_used = await app.state.agent.chat(req.message, req.history)
+        reply, tools_used = await asyncio.wait_for(app.state.agent.chat(req.message, req.history), timeout=150)
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=504, detail="The agent took longer than 150 seconds. Try a narrower question.")
     except Exception as exc:
         logging.exception("Agent error")
         detail = describe_exc(exc, 300)
