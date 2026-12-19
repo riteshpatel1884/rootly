@@ -53,7 +53,15 @@ async def chat(req: ChatRequest):
         reply, tools_used = await app.state.agent.chat(req.message, req.history)
     except Exception as exc:
         logging.exception("Agent error")
-        raise HTTPException(status_code=502, detail=f"Agent error: {describe_exc(exc, 300)}")
+        detail = describe_exc(exc, 300)
+        if "PermissionDeniedError" in detail:
+            # The model provider (xAI) refused this prompt (403), typically its safety filter. Nothing was
+            # processed, so answer politely instead of showing the user a 502.
+            return ChatResponse(
+                reply="I can't help with that request. Ask me about a repository instead, for example: "
+                      "\"Analyze owner/repo and identify potential issues.\"",
+                tools_used={})
+        raise HTTPException(status_code=502, detail=f"Agent error: {detail}")
     return ChatResponse(reply=reply, tools_used=tools_used)
 
 
