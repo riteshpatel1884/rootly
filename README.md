@@ -1,4 +1,4 @@
-# ClaimCheck: a research agent that checks its own citations
+# Rootly Research Agent: checks its own citations
 
 Ask a broad question. The agent splits it into 2–4 sub-questions, searches the web for each, writes short cited claims and checks every claim against its source before showing it.
 
