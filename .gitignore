@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+node_modules/
+.next/
+*.csv
+done.json
+report.md
