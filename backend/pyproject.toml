@@ -1,0 +1,16 @@
+[project]
+name = "rootly-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "groq",
+    "tavily-python",
+    "langgraph",
+    "pydantic",
+    "python-dotenv",
+    "fastapi",
+    "uvicorn",
+]
+
+[tool.vercel]
+entrypoint = "api:app"
