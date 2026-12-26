@@ -1,4 +1,4 @@
-import "./globals.css";
+import "./results.css";
 
 export const metadata = {
   title: "Rootly: prompt injection eval",

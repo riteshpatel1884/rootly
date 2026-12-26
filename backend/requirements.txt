@@ -3,3 +3,5 @@ openai
 pytest
 python-dotenv
 langgraph
+fastapi
+uvicorn

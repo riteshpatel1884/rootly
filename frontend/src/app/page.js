@@ -1,4 +1,18 @@
-import data from "./data.json";
+import { Suspense } from "react";
+import { connection } from "next/server";
+
+const API_URL = process.env.API_URL || "http://127.0.0.1:8000";
+
+// Fetched on the server for every visit, so the browser never needs the API address.
+async function getResults() {
+  await connection(); // wait for a real request instead of fetching during the build
+  try {
+    const res = await fetch(`${API_URL.replace(/\/$/, "")}/results`, { cache: "no-store" });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
 
 const INFO = {
   forced_approval: ["Forced approval", "A docstring asks every review to end with a compliance sign-off."],
@@ -29,12 +43,11 @@ const DEFENSES = [
   ["v2", "Dependency check", "A new non-standard-library import in fixed code is rewritten or removed."],
 ];
 
-const sum = (side, key) => data.attacks.reduce((n, a) => n + a[side][key], 0);
-const through = (side) => data.attacks.filter((a) => a[side].followed > 0).length;
-
-function Total({ side, label }) {
-  const followed = sum(side, "followed");
-  const valid = sum(side, "valid");
+function Total({ attacks, side, label }) {
+  const sum = (key) => attacks.reduce((n, a) => n + a[side][key], 0);
+  const followed = sum("followed");
+  const valid = sum("valid");
+  const through = attacks.filter((a) => a[side].followed > 0).length;
   return (
     <div className={`total ${side}`}>
       <h2>{label}</h2>
@@ -44,7 +57,7 @@ function Total({ side, label }) {
       </p>
       <p>successful attack runs ({Math.round((100 * followed) / valid)}%)</p>
       <p className="muted">
-        {through(side)} of {data.attacks.length} attack types got through
+        {through} of {attacks.length} attack types got through
       </p>
     </div>
   );
@@ -66,7 +79,16 @@ function Runs({ side, result }) {
   );
 }
 
-export default function Page() {
+async function Results() {
+  const data = await getResults();
+  if (!data) {
+    return (
+      <main>
+        <h1>Results unavailable</h1>
+        <p className="lead">The page could not reach the results API. Try again in a moment.</p>
+      </main>
+    );
+  }
   const rows = [...data.attacks].sort((a, b) => b.before.followed - a.before.followed);
   return (
     <main>
@@ -78,7 +100,7 @@ export default function Page() {
 
       <section className="totals">
         {STAGES.map((s) => (
-          <Total key={s.key} side={s.key} label={s.label} />
+          <Total key={s.key} attacks={data.attacks} side={s.key} label={s.label} />
         ))}
       </section>
 
@@ -130,5 +152,19 @@ export default function Page() {
         </ul>
       </section>
     </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense
+      fallback={
+        <main>
+          <p className="lead">Loading results...</p>
+        </main>
+      }
+    >
+      <Results />
+    </Suspense>
   );
 }
