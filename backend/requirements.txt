@@ -1,7 +1,5 @@
-groq
-tavily-python
-langgraph
-pydantic
+mcp>=1.2,<2
+openai
+pytest
 python-dotenv
-fastapi 
-uvicorn
+langgraph

@@ -6,3 +6,6 @@ node_modules/
 *.csv
 done.json
 report.md
+
+backend/.txt
+.env
